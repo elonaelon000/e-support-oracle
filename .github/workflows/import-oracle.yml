@@ -1,0 +1,44 @@
+name: Import Oracle project files
+
+on:
+  push:
+    paths:
+      - '.github/workflows/import-oracle.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  import-project:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Import verified project snapshot
+        shell: bash
+        run: |
+          set -euo pipefail
+          SOURCE="https://raw.githubusercontent.com/saraaaa878878/esupport-oracle-apex/58e11c7588fa32faad7ba81aeb60e65f880638da"
+
+          mkdir -p sql apex
+          curl -fsSL "$SOURCE/.gitignore" -o .gitignore
+          curl -fsSL "$SOURCE/sql/01_tables.sql" -o sql/01_tables.sql
+          curl -fsSL "$SOURCE/sql/02_sequences.sql" -o sql/02_sequences.sql
+          curl -fsSL "$SOURCE/sql/03_functions.sql" -o sql/03_functions.sql
+          curl -fsSL "$SOURCE/sql/04_procedures.sql" -o sql/04_procedures.sql
+          curl -fsSL "$SOURCE/sql/05_views.sql" -o sql/05_views.sql
+          curl -fsSL "$SOURCE/sql/06_insert_data.sql" -o sql/06_insert_data.sql
+          curl -fsSL "$SOURCE/apex/f13584.sql" -o apex/f13584.sql
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .gitignore sql apex
+
+          if git diff --cached --quiet; then
+            echo "Project files are already present."
+            exit 0
+          fi
+
+          git commit -m "Add Oracle SQL and APEX project files"
+          git push
