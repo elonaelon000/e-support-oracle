@@ -1,0 +1,28 @@
+name: Sanitize APEX export metadata
+
+on:
+  push:
+    paths:
+      - '.github/workflows/sanitize-apex.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  sanitize:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Remove personal developer email from generated APEX metadata
+        shell: bash
+        run: |
+          set -euo pipefail
+          sed -i 's/SARAAPETRO@GMAIL.COM/APEX_EXPORT_USER/g' apex/f13584.sql
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add apex/f13584.sql
+          if git diff --cached --quiet; then
+            exit 0
+          fi
+          git commit -m "Sanitize APEX export metadata"
+          git push
