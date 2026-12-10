@@ -48,6 +48,40 @@ Run the SQL scripts in this exact order:
 
 The final script loads sample data used to demonstrate the application.
 
+Run the scripts in a dedicated, empty Oracle schema using a client that supports SQL scripts (for example, SQL Developer's Run Script mode or SQLcl). The PL/SQL files use `/` to execute completed blocks. The table and sequence creation scripts are not intended to be rerun against an already initialized schema.
+
+### Verify the installation
+
+Run these read-only checks in the same schema after executing the six scripts:
+
+```sql
+SELECT object_name, object_type, status
+FROM user_objects
+WHERE object_type IN ('TABLE', 'SEQUENCE', 'FUNCTION', 'PROCEDURE', 'VIEW')
+ORDER BY object_type, object_name;
+
+SELECT name, type, line, position, text
+FROM user_errors
+WHERE attribute = 'ERROR'
+ORDER BY name, sequence;
+```
+
+Confirm that the expected database objects exist and that the functions, procedures and views are valid. The second query should return no compilation errors.
+
+To check that the demonstration data was loaded:
+
+```sql
+SELECT 'KLIENTI' AS table_name, COUNT(*) AS row_count FROM klienti
+UNION ALL
+SELECT 'PAJISJE', COUNT(*) FROM pajisje
+UNION ALL
+SELECT 'TICKET', COUNT(*) FROM ticket
+UNION ALL
+SELECT 'FATURA', COUNT(*) FROM fatura;
+```
+
+Each of these tables should contain sample rows after a successful data import. These checks verify basic installation, not the correctness of all business rules.
+
 ## Oracle APEX
 
 The exported APEX application is stored in:
@@ -57,6 +91,8 @@ apex/f13584.sql
 ```
 
 Import this file from Oracle APEX using the application import workflow after the database schema objects are available.
+
+The export header identifies the application as eSupport (application ID 13584), exported from Oracle APEX 26.1.2. Check that your target APEX environment supports the export version, and select the workspace and parsing schema containing the database objects during import.
 
 ## Main Database Objects
 
